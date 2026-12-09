@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f8f5">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="My Budget">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+  <title>My Budget</title>
+</head>
+<body>
+  <header class="topbar">
+    <div><p class="eyebrow">MY PERSONAL FINANCE</p><h1>My Budget</h1></div>
+    <button id="settings-open" class="icon-button" aria-label="設定">⚙</button>
+  </header>
+
+  <main>
+    <div class="month-row shared-month-row">
+      <button id="shared-prev-month" class="plain-button" aria-label="前の月">‹</button>
+      <h2 id="shared-month-label"></h2>
+      <button id="shared-next-month" class="plain-button" aria-label="次の月">›</button>
+    </div>
+    <article class="budget-card shared-budget-card">
+      <p class="muted light">今月使える残りのお金</p>
+      <p id="remaining" class="remaining">¥0</p>
+      <div class="progress-track"><div id="progress" class="progress-fill"></div></div>
+      <div class="budget-stats">
+        <div><span>月の予算</span><strong id="budget-total">¥0</strong></div>
+        <div><span>使った金額</span><strong id="spent-total">¥0</strong></div>
+      </div>
+      <button id="budget-edit" class="budget-link">今月の予算を設定・変更</button>
+    </article>
+    <nav class="tabbar-inline" aria-label="ページ切り替え">
+      <button class="tab active" data-view="home-view"><span>⌂</span>ホーム</button>
+      <button class="tab" data-view="calendar-view"><span>▦</span>カレンダー</button>
+      <button class="tab" data-view="analysis-view"><span>◔</span>分析</button>
+      <button class="tab" data-view="settings-view"><span>⚙</span>設定</button>
+    </nav>
+    <section id="home-view" class="view active">
+      <div class="section-heading"><h2>最近の出費</h2><button id="see-calendar" class="text-button">カレンダーを見る</button></div>
+      <div id="recent-list" class="expense-list"></div>
+      <button id="empty-add" class="primary-button wide">＋ 支出を記録する</button>
+    </section>
+
+    <section id="calendar-view" class="view">
+      <div class="calendar-weekdays"><span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span></div>
+      <div id="calendar-grid" class="calendar-grid"></div>
+      <article class="day-detail">
+        <h3 id="selected-date-label">日付を選択</h3>
+        <p id="selected-day-total" class="day-total">¥0</p>
+        <div id="selected-day-list" class="expense-list"></div>
+      </article>
+    </section>
+
+    <section id="analysis-view" class="view">
+      <article class="summary-card">
+        <p class="muted">今月の支出合計</p><p id="analysis-total" class="analysis-total">¥0</p>
+      </article>
+      <h3 class="section-title">ジャンル別</h3><div id="category-breakdown" class="breakdown"></div>
+      <h3 class="section-title">出費分類別</h3><div id="necessity-breakdown" class="breakdown"></div>
+      <h3 class="section-title">満足度の記録</h3><p id="satisfaction-summary" class="muted"></p>
+    </section>
+
+    <section id="settings-view" class="view">
+      <h2 class="page-title">設定・データ管理</h2>
+      <article class="settings-card">
+        <h3>月の予算</h3>
+        <p class="muted">月ごとに使える金額を設定します。</p>
+        <label for="settings-budget-month">対象月</label><input id="settings-budget-month" type="month">
+        <label for="settings-budget">予算（円）</label><input id="settings-budget" type="number" min="0" step="100" inputmode="numeric" placeholder="例：50000">
+        <button id="settings-budget-save" class="primary-button">予算を保存</button>
+      </article>
+      <article class="settings-card">
+        <h3>バックアップ</h3>
+        <p class="muted">機種変更やブラウザのデータ消去に備えて、定期的に保存してください。</p>
+        <button id="export-data" class="secondary-button">データを書き出す（JSON）</button>
+        <label class="file-label">バックアップを読み込む<input id="import-data" type="file" accept="application/json,.json"></label>
+      </article>
+      <p class="warning-note">このアプリの記録は、このiPhoneのSafari内に保存されます。Safariの履歴やWebサイトデータを消去すると、記録が消える場合があります。</p>
+    </section>
+  </main>
+
+  <button id="add-button" class="floating-add" aria-label="支出を追加">＋</button>
+
+  <dialog id="expense-dialog">
+    <form id="expense-form" method="dialog">
+      <div class="dialog-head"><h2 id="expense-dialog-title">支出を記録</h2><button type="button" class="close-button" data-close="expense-dialog">×</button></div>
+      <input type="hidden" id="expense-id">
+      <label for="expense-name">内容</label><input id="expense-name" required maxlength="50" placeholder="例：昼食">
+      <label for="expense-amount">金額（円）</label><input id="expense-amount" type="number" min="1" step="1" inputmode="numeric" required placeholder="900">
+      <label for="expense-date">日付</label><input id="expense-date" type="date" required>
+      <label for="expense-necessity">出費分類</label>
+      <select id="expense-necessity"><option>必要経費</option><option>やむを得ない出費</option><option>防げた出費</option><option>推しへの愛</option></select>
+      <label for="expense-category">ジャンル</label>
+      <select id="expense-category"><option>食べ物</option><option>物</option><option>その他</option><option>化粧品</option><option>服</option><option>本</option><option>交通費</option><option>年金</option></select>
+      <label>満足度</label>
+      <div class="rating" id="rating-control">
+        <button type="button" data-rating="1">★</button><button type="button" data-rating="2">★</button><button type="button" data-rating="3">★</button><button type="button" data-rating="4">★</button><button type="button" data-rating="5">★</button>
+      </div>
+      <label for="expense-memo">一言コメント（任意）</label><textarea id="expense-memo" rows="2" maxlength="200" placeholder="買った理由や感想など"></textarea>
+      <div class="dialog-actions"><button type="button" id="expense-delete" class="delete-button hidden">削除</button><button type="submit" class="primary-button">保存する</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="budget-dialog">
+    <form id="budget-form" method="dialog">
+      <div class="dialog-head"><h2>月の予算を設定</h2><button type="button" class="close-button" data-close="budget-dialog">×</button></div>
+      <label for="budget-month-input">対象月</label><input id="budget-month-input" type="month" required>
+      <label for="budget-amount-input">使える金額（円）</label><input id="budget-amount-input" type="number" min="0" step="100" inputmode="numeric" required placeholder="50000">
+      <button type="submit" class="primary-button wide">保存する</button>
+    </form>
+  </dialog>
+  <script src="app.js"></script>
+</body>
+</html>
